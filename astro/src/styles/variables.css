@@ -1,0 +1,56 @@
+:root {
+  /* Colores principales */
+  --color-marca: #2563a6;
+  --color-marca-oscuro: #17365d;
+  --color-marca-suave: #dbeafe;
+
+  /* Fondos y superficies */
+  --color-fondo: #ffffff;
+  --color-lienzo: #f3f4f6;
+  --color-superficie: #e5e7eb;
+
+  /* Colores del texto */
+  --color-texto: #1f2937;
+  --color-texto-suave: #475569;
+  --color-texto-tenue: #64748b;
+
+  /* Bordes */
+  --color-borde: #e2e8f0;
+  --color-borde-fuerte: #94a3b8;
+
+  /* Estados */
+  --color-error: #b91c1c;
+  --color-error-suave: #fee2e2;
+
+  /* Tipografía */
+  --fuente-principal: Arial, Helvetica, sans-serif;
+  --texto-xs: 0.75rem;
+  --texto-s: 0.875rem;
+  --texto-m: 1rem;
+  --texto-l: 1.25rem;
+  --texto-xl: 1.5rem;
+  --texto-xxl: 2rem;
+
+  /* Espaciados */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 1rem;
+  --esp-4: 1.5rem;
+  --esp-5: 2rem;
+  --esp-6: 3rem;
+
+  /* Bordes redondeados */
+  --radio-s: 6px;
+  --radio-m: 12px;
+  --radio-l: 20px;
+  --radio-pildora: 999px;
+
+  /* Sombras */
+  --sombra-1: 0 2px 6px rgba(23, 54, 93, 0.08);
+  --sombra-2: 0 6px 16px rgba(23, 54, 93, 0.15);
+
+  /* Distribución */
+  --ancho-maximo: 1200px;
+  --ancho-lectura: 70ch;
+  --transicion: 180ms ease;
+}
