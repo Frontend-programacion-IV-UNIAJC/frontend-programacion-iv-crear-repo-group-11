@@ -1,0 +1,189 @@
+---
+// Filtros.astro
+// Recibe las opciones de filtrado del catalogo MET.
+// Las opciones se calculan a partir de las piezas.
+
+interface Props {
+  culturas: string[];
+  periodos: string[];
+  autores: string[];
+}
+
+const {
+  culturas = [],
+  periodos = [],
+  autores = [],
+} = Astro.props;
+
+const grupos = [
+  {
+    nombre: "Cultura",
+    clave: "cultura",
+    opciones: culturas,
+  },
+  {
+    nombre: "Periodo",
+    clave: "periodo",
+    opciones: periodos,
+  },
+  {
+    nombre: "Autor",
+    clave: "autor",
+    opciones: autores,
+  },
+];
+---
+
+<aside class="filtros" aria-label="Filtros del catalogo">
+
+  <h2 class="filtros__encabezado">
+    Filtrar piezas
+  </h2>
+
+  {grupos.map((grupo) => (
+    <section
+      class="filtros__grupo"
+      aria-labelledby={`filtro-${grupo.clave}`}
+    >
+
+      <h3
+        class="filtros__titulo"
+        id={`filtro-${grupo.clave}`}
+      >
+        {grupo.nombre}
+      </h3>
+
+      <ul class="filtros__lista">
+
+        <li>
+          <button
+            class="filtro"
+            type="button"
+            data-grupo={grupo.clave}
+            data-valor="Todos"
+            aria-pressed="true"
+          >
+            Todos
+          </button>
+        </li>
+
+        {grupo.opciones.map((opcion) => (
+          <li>
+            <button
+              class="filtro"
+              type="button"
+              data-grupo={grupo.clave}
+              data-valor={opcion}
+              aria-pressed="false"
+            >
+              {opcion}
+            </button>
+          </li>
+        ))}
+
+      </ul>
+
+    </section>
+  ))}
+
+</aside>
+
+<style>
+  .filtros {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    min-width: 0;
+  }
+
+  .filtros__encabezado {
+    margin: 0;
+    font-size: var(--texto-l);
+    color: var(--color-marca-oscuro);
+  }
+
+  .filtros__grupo {
+    min-width: 0;
+  }
+
+  .filtros__titulo {
+    margin: 0 0 var(--esp-2);
+    font-size: var(--texto-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-weight: 700;
+    color: var(--color-texto-tenue);
+  }
+
+  /* Celular: filtros con desplazamiento horizontal */
+  .filtros__lista {
+    display: flex;
+    gap: var(--esp-2);
+    list-style: none;
+    margin: 0;
+    padding: 0 0 var(--esp-1);
+    overflow-x: auto;
+  }
+
+  .filtro {
+    min-height: 40px;
+    max-width: 100%;
+    padding: var(--esp-2) var(--esp-3);
+    font: inherit;
+    font-size: var(--texto-s);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-texto-suave);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-pildora);
+    cursor: pointer;
+    transition:
+      background var(--transicion),
+      color var(--transicion),
+      border-color var(--transicion);
+  }
+
+  .filtro:hover {
+    border-color: var(--color-marca);
+    color: var(--color-marca);
+  }
+
+  /* Filtro seleccionado */
+  .filtro[aria-pressed="true"] {
+    background: var(--color-marca);
+    border-color: var(--color-marca);
+    color: var(--color-fondo);
+  }
+
+  /* Escritorio: filtros en una barra lateral */
+  @media (min-width: 900px) {
+    .filtros {
+      gap: var(--esp-4);
+      padding: var(--esp-4);
+      background: var(--color-fondo);
+      border: 1px solid var(--color-borde);
+      border-radius: var(--radio-m);
+    }
+
+    .filtros__lista {
+      flex-direction: column;
+      align-items: stretch;
+      max-height: 240px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0;
+    }
+
+    .filtros__lista li {
+      min-width: 0;
+    }
+
+    .filtro {
+      width: 100%;
+      text-align: left;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+</style>

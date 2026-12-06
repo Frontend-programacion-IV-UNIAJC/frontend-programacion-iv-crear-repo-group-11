@@ -1,0 +1,51 @@
+---
+interface Props {
+  variante?: "cultura" | "periodo" | "departamento" | "neutra";
+}
+
+const { variante = "neutra" } = Astro.props;
+---
+
+<span class:list={["etiqueta", `etiqueta--${variante}`]}>
+  <slot />
+</span>
+
+<style>
+  .etiqueta {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--esp-1) var(--esp-2);
+    border: 1px solid transparent;
+    border-radius: var(--radio-pildora);
+    font-size: var(--texto-xs);
+    font-weight: 600;
+    line-height: 1.4;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  /* Etiqueta para la cultura de la pieza */
+  .etiqueta--cultura {
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+  }
+
+  /* Etiqueta para el periodo historico */
+  .etiqueta--periodo {
+    background: var(--color-superficie);
+    color: var(--color-texto);
+  }
+
+  /* Etiqueta para el departamento del museo */
+  .etiqueta--departamento {
+    background: var(--color-marca-oscuro);
+    color: var(--color-fondo);
+  }
+
+  /* Etiqueta general */
+  .etiqueta--neutra {
+    background: var(--color-fondo);
+    color: var(--color-texto-suave);
+    border-color: var(--color-borde);
+  }
+</style>

@@ -1,11 +1,240 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
+// index.astro
+// Pagina principal de Coleccion MET.
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Layout from "../layouts/Layout.astro";
+import Boton from "../components/ui/Boton.astro";
+import CardGrid from "../components/catalogo/CardGrid.astro";
+import Estado from "../components/ui/estado.astro";
+import { obtenerPiezas } from "../services/api.js";
+
+const base = import.meta.env.BASE_URL;
+
+// Obtener los datos de la API.
+const piezas = await obtenerPiezas();
+
+// Seleccionar las primeras tres piezas.
+const destacadas = piezas.slice(0, 3);
+
+// Verificar si se utilizan datos de respaldo.
+const usandoRespaldo = piezas.some(
+  (pieza) => pieza.id.startsWith("prueba-")
+);
 ---
 
-<Layout>
-	<Welcome />
+<Layout
+  titulo="Inicio | Coleccion MET"
+  descripcion="Explora las piezas del Museo Metropolitano de Arte y crea tus propios recorridos tematicos."
+  activo="inicio"
+>
+
+  <section class="portada">
+    <div class="contenedor portada__contenido">
+
+      <p class="rotulo">
+        Arte, historia y cultura
+      </p>
+
+      <h1>
+        Descubre el mundo a través del arte
+      </h1>
+
+      <p class="portada__descripcion">
+        Explora las colecciones del Museo Metropolitano
+        de Arte, descubre piezas de diferentes culturas
+        y períodos históricos y construye tus propios
+        recorridos temáticos.
+      </p>
+
+      <div class="portada__acciones">
+
+        <Boton href={`${base}catalogo/`}>
+          Explorar piezas
+        </Boton>
+
+        <Boton
+          variante="secundario"
+          href={`${base}favoritos/`}
+        >
+          Mis recorridos
+        </Boton>
+
+      </div>
+
+    </div>
+  </section>
+
+  <section class="destacadas">
+    <div class="contenedor">
+
+      <div class="destacadas__encabezado">
+
+        <div>
+          <p class="rotulo">
+            Colección MET
+          </p>
+
+          <h2>Piezas destacadas</h2>
+
+          <p class="destacadas__descripcion">
+            Conoce algunas de las piezas disponibles
+            en nuestra colección.
+          </p>
+        </div>
+
+        <Boton
+          variante="texto"
+          href={`${base}catalogo/`}
+        >
+          Ver todo el catálogo →
+        </Boton>
+
+      </div>
+
+      {usandoRespaldo && (
+        <p class="aviso" role="status">
+          La API del museo no está disponible.
+          Se están mostrando datos de prueba.
+        </p>
+      )}
+
+      {destacadas.length > 0 ? (
+        <CardGrid piezas={destacadas} />
+      ) : (
+        <Estado
+          tipo="vacio"
+          titulo="No hay piezas disponibles"
+          mensaje="Actualmente no tenemos piezas para mostrar."
+        />
+      )}
+
+    </div>
+  </section>
+
+  <section class="recorridos">
+    <div class="contenedor recorridos__contenido">
+
+      <p class="rotulo">
+        Tu experiencia en el museo
+      </p>
+
+      <h2>Crea tu propio recorrido temático</h2>
+
+      <p>
+        Selecciona las piezas que despierten tu interés
+        y organiza una colección personal de obras,
+        culturas y momentos de la historia.
+      </p>
+
+      <Boton href={`${base}catalogo/`}>
+        Comenzar recorrido
+      </Boton>
+
+    </div>
+  </section>
+
 </Layout>
+
+<style>
+  /* Presentacion principal */
+  .portada {
+    padding: var(--esp-6) 0;
+    background: linear-gradient(
+      135deg,
+      var(--color-marca-suave),
+      var(--color-fondo)
+    );
+    border-bottom: 1px solid var(--color-borde);
+  }
+
+  .portada__contenido {
+    padding-block: var(--esp-5);
+  }
+
+  .portada h1 {
+    max-width: 650px;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    color: var(--color-marca-oscuro);
+    margin-bottom: var(--esp-4);
+  }
+
+  .portada__descripcion {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+    font-size: var(--texto-m);
+    line-height: 1.8;
+  }
+
+  .portada__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+    margin-top: var(--esp-4);
+  }
+
+  /* Piezas destacadas */
+  .destacadas {
+    padding: var(--esp-6) 0;
+  }
+
+  .destacadas__encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-4);
+  }
+
+  .destacadas__descripcion {
+    color: var(--color-texto-suave);
+    margin-bottom: 0;
+  }
+
+  /* Aviso de datos de prueba */
+  .aviso {
+    padding: var(--esp-3);
+    margin-bottom: var(--esp-4);
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-s);
+  }
+
+  /* Recorridos tematicos */
+  .recorridos {
+    padding: var(--esp-6) 0;
+    background: var(--color-superficie);
+  }
+
+  .recorridos__contenido {
+    text-align: center;
+  }
+
+  .recorridos__contenido p {
+    max-width: var(--ancho-lectura);
+    margin-inline: auto;
+    color: var(--color-texto-suave);
+  }
+
+  .recorridos__contenido .rotulo {
+    color: var(--color-marca);
+  }
+
+  /* Dispositivos moviles */
+  @media (max-width: 600px) {
+    .portada {
+      padding: var(--esp-4) 0;
+    }
+
+    .portada__acciones {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .destacadas__encabezado {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

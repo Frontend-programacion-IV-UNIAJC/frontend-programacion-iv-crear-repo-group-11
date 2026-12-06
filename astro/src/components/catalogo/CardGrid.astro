@@ -1,0 +1,87 @@
+---
+// CardGrid.astro
+// Organiza las piezas del museo en una rejilla.
+// Recibe los datos y reutiliza TarjetaPieza.
+
+import TarjetaPieza from "./TarjetaPieza.astro";
+import type { Pieza } from "../../data/datos-de-prueba.js";
+
+interface Props {
+  piezas: Pieza[];
+  mostrar?: number;
+}
+
+const {
+  piezas,
+  mostrar = piezas.length,
+} = Astro.props;
+
+// Normalizar el texto para facilitar las busquedas.
+const normalizar = (texto: string) =>
+  texto
+    .normalize("NFD")
+    .replace(/\p{Diacritic}/gu, "")
+    .toLowerCase()
+    .trim();
+---
+
+<ul class="rejilla" aria-label="Piezas del museo">
+
+  {piezas.map((pieza, i) => (
+    <li
+      class="rejilla__elemento"
+      hidden={i >= mostrar}
+      data-id={pieza.id}
+      data-cultura={pieza.cultura}
+      data-periodo={pieza.periodo}
+      data-autor={pieza.autor}
+      data-departamento={pieza.departamento}
+      data-buscar={normalizar(
+        [
+          pieza.titulo,
+          pieza.autor,
+          pieza.cultura,
+          pieza.periodo,
+          pieza.departamento,
+        ].join(" ")
+      )}
+    >
+
+      <TarjetaPieza pieza={pieza} />
+
+    </li>
+  ))}
+
+</ul>
+
+<style>
+  .rejilla {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-4);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .rejilla__elemento {
+    min-width: 0;
+    height: 100%;
+  }
+
+  /* Tablets */
+  @media (min-width: 600px) {
+    .rejilla {
+      grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Escritorio */
+  @media (min-width: 1100px) {
+    .rejilla {
+      grid-template-columns:
+        repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

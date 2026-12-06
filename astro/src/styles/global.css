@@ -1,0 +1,128 @@
+@import "./variables.css";
+
+/* Configuracion general */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-principal);
+  font-size: var(--texto-m);
+  line-height: 1.6;
+  color: var(--color-texto);
+  background: var(--color-lienzo);
+}
+
+/* Encabezados */
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--esp-3);
+  line-height: 1.2;
+  color: var(--color-marca-oscuro);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+}
+
+h2 {
+  font-size: var(--texto-xl);
+}
+
+h3 {
+  font-size: var(--texto-l);
+}
+
+p {
+  margin: 0 0 var(--esp-3);
+}
+
+/* Enlaces */
+a {
+  color: var(--color-marca);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Imagenes */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Formularios */
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+/* Contenedor principal */
+.contenedor {
+  width: calc(100% - 2rem);
+  max-width: var(--ancho-maximo);
+  margin-inline: auto;
+}
+
+/* Texto introductorio de las secciones */
+.rotulo {
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-marca);
+}
+
+/* Accesibilidad */
+:focus-visible {
+  outline: 3px solid var(--color-marca);
+  outline-offset: 3px;
+}
+
+/* Ocultar elementos al filtrar o paginar */
+[hidden] {
+  display: none !important;
+}
+
+/* Adaptacion a dispositivos moviles */
+@media (max-width: 600px) {
+  .contenedor {
+    width: calc(100% - 1.5rem);
+  }
+}
+
+/* Reducir animaciones cuando el usuario lo solicita */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
