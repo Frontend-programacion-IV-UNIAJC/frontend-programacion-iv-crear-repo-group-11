@@ -1,0 +1,170 @@
+---
+// catalogo/index.astro
+// Pagina que muestra las piezas de Coleccion MET.
+
+import Layout from "../../layouts/Layout.astro";
+import Filtros from "../../components/catalogo/Filtros.astro";
+import CardGrid from "../../components/catalogo/CardGrid.astro";
+import Estado from "../../components/ui/estado.astro";
+import Boton from "../../components/ui/Boton.astro";
+
+import { obtenerPiezas } from "../../services/api.js";
+
+const base = import.meta.env.BASE_URL;
+
+// Obtener las piezas reales desde la API.
+const piezas = await obtenerPiezas();
+
+// Generar las opciones de filtrado sin repetir valores.
+const culturas = [
+  ...new Set(piezas.map((pieza) => pieza.cultura)),
+].sort();
+
+const periodos = [
+  ...new Set(piezas.map((pieza) => pieza.periodo)),
+].sort();
+
+const autores = [
+  ...new Set(piezas.map((pieza) => pieza.autor)),
+].sort();
+
+// Verificar si se estan utilizando datos de prueba.
+const usandoRespaldo = piezas.some(
+  (pieza) => pieza.id.startsWith("prueba-")
+);
+---
+
+<Layout
+  titulo="Catalogo | Coleccion MET"
+  descripcion="Explora las piezas del museo por cultura, periodo historico y autor."
+  activo="catalogo"
+>
+
+  <div class="contenedor">
+
+    <p class="rotulo">
+      Coleccion MET
+    </p>
+
+    <h1>Explora las piezas del museo</h1>
+
+    <p class="entrada">
+      Descubre obras de diferentes culturas y periodos
+      historicos. Explora la coleccion y encuentra
+      piezas para construir tus recorridos tematicos.
+    </p>
+
+    {usandoRespaldo && (
+      <p class="aviso" role="status">
+        No fue posible obtener los datos reales del museo.
+        Se estan mostrando datos de prueba.
+      </p>
+    )}
+
+    <div class="catalogo">
+
+      <!-- Filtros del catalogo -->
+      <Filtros
+        culturas={culturas}
+        periodos={periodos}
+        autores={autores}
+      />
+
+      <!-- Resultados del catalogo -->
+      <div class="catalogo__resultados">
+
+        <p class="catalogo__conteo" role="status">
+
+          <strong id="conteo-numero">
+            {piezas.length}
+          </strong>
+
+          {" "}
+
+          <span id="conteo-texto">
+            {piezas.length === 1
+              ? "pieza encontrada"
+              : "piezas encontradas"}
+          </span>
+
+        </p>
+
+        {piezas.length > 0 ? (
+
+          <CardGrid piezas={piezas} />
+
+        ) : (
+
+          <Estado
+            tipo="vacio"
+            titulo="No encontramos piezas"
+            mensaje="Actualmente no hay piezas disponibles en el catalogo."
+          >
+
+            <Boton href={base}>
+              Volver al inicio
+            </Boton>
+
+          </Estado>
+
+        )}
+
+      </div>
+
+    </div>
+
+  </div>
+
+</Layout>
+
+<style>
+  .entrada {
+    max-width: var(--ancho-lectura);
+    color: var(--color-texto-suave);
+    line-height: 1.7;
+  }
+
+  /* Distribucion principal del catalogo */
+  .catalogo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--esp-4);
+    margin-top: var(--esp-5);
+  }
+
+  /* Contenedor de las tarjetas */
+  .catalogo__resultados {
+    min-width: 0;
+  }
+
+  /* Conteo de piezas disponibles */
+  .catalogo__conteo {
+    margin: 0 0 var(--esp-3);
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  .catalogo__conteo strong {
+    color: var(--color-marca-oscuro);
+    font-weight: 700;
+  }
+
+  /* Aviso de datos de respaldo */
+  .aviso {
+    padding: var(--esp-3);
+    margin-top: var(--esp-4);
+    background: var(--color-marca-suave);
+    color: var(--color-marca-oscuro);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio-s);
+  }
+
+  /* Escritorio: filtros a la izquierda */
+  @media (min-width: 900px) {
+    .catalogo {
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--esp-5);
+      align-items: start;
+    }
+  }
+</style>
