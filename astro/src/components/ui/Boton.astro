@@ -1,0 +1,106 @@
+---
+interface Props {
+  href?: string;
+  variante?: "primario" | "secundario" | "texto";
+  tipo?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  id?: string;
+  class?: string;
+}
+
+const {
+  href,
+  variante = "primario",
+  tipo = "button",
+  disabled = false,
+  class: claseAdicional,
+  ...resto
+} = Astro.props;
+
+const clases = [
+  "boton",
+  `boton--${variante}`,
+  claseAdicional
+];
+---
+
+{
+  href ? (
+    <a href={href} class:list={clases} {...resto}>
+      <slot />
+    </a>
+  ) : (
+    <button
+      type={tipo}
+      class:list={clases}
+      disabled={disabled}
+      {...resto}
+    >
+      <slot />
+    </button>
+  )
+}
+
+<style>
+  .boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    padding: var(--esp-2) var(--esp-4);
+    border: 1px solid transparent;
+    border-radius: var(--radio-s);
+    font: inherit;
+    font-size: var(--texto-s);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background var(--transicion),
+      color var(--transicion),
+      border-color var(--transicion);
+  }
+
+  /* Boton principal */
+  .boton--primario {
+    background: var(--color-marca);
+    color: var(--color-fondo);
+  }
+
+  .boton--primario:hover {
+    background: var(--color-marca-oscuro);
+  }
+
+  /* Boton secundario */
+  .boton--secundario {
+    background: var(--color-fondo);
+    color: var(--color-marca);
+    border-color: var(--color-marca);
+  }
+
+  .boton--secundario:hover {
+    background: var(--color-marca-suave);
+  }
+
+  /* Boton de texto */
+  .boton--texto {
+    background: transparent;
+    color: var(--color-marca);
+  }
+
+  .boton--texto:hover {
+    background: var(--color-marca-suave);
+  }
+
+  .boton:disabled {
+    background: var(--color-superficie);
+    color: var(--color-texto-tenue);
+    border-color: var(--color-borde);
+    cursor: not-allowed;
+  }
+
+  .boton:hover {
+    text-decoration: none;
+  }
+</style>
