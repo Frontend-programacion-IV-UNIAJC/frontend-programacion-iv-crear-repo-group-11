@@ -8,6 +8,7 @@ import CardGrid from "../../components/catalogo/CardGrid.astro";
 import BarraDeBusqueda from "../../components/catalogo/BarraDeBusqueda.astro";
 import Estado from "../../components/ui/estado.astro";
 import Boton from "../../components/ui/Boton.astro";
+import Paginacion from "../../components/catalogo/Paginacion.astro";
 
 import { obtenerPiezas } from "../../services/api.js";
 
@@ -96,9 +97,14 @@ const usandoRespaldo = piezas.some(
         <!-- Rejilla de piezas -->
         <div id="resultados">
 
-          <CardGrid piezas={piezas} />
+        <CardGrid piezas={piezas} />
 
-        </div>
+        <Paginacion
+         total={piezas.length}
+         porPagina={9}
+        />
+
+</div>
 
         <!-- Estado cuando no existen coincidencias -->
         <div

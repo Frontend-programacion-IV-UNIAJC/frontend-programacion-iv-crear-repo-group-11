@@ -1,0 +1,147 @@
+---
+// Paginacion.astro
+// Controles para navegar entre las paginas del catalogo.
+
+interface Props {
+  total: number;
+  porPagina?: number;
+}
+
+const {
+  total,
+  porPagina = 9,
+} = Astro.props;
+
+// Calcular la cantidad de paginas.
+const totalPaginas = Math.ceil(total / porPagina);
+---
+
+<nav
+  id="paginacion"
+  class="paginacion"
+  aria-label="Paginación del catálogo"
+  data-por-pagina={porPagina}
+  hidden={totalPaginas <= 1}
+>
+
+  <!-- Boton anterior -->
+  <button
+    id="pagina-anterior"
+    class="paginacion__boton"
+    type="button"
+    disabled
+  >
+    ← Anterior
+  </button>
+
+  <!-- Botones numerados -->
+  <div class="paginacion__numeros">
+
+    {Array.from(
+      { length: totalPaginas },
+      (_, indice) => indice + 1
+    ).map((pagina) => (
+
+      <button
+        class="paginacion__numero"
+        type="button"
+        data-pagina={pagina}
+        aria-label={`Página ${pagina}`}
+        aria-current={pagina === 1 ? "page" : undefined}
+      >
+        {pagina}
+      </button>
+
+    ))}
+
+  </div>
+
+  <!-- Boton siguiente -->
+  <button
+    id="pagina-siguiente"
+    class="paginacion__boton"
+    type="button"
+    disabled={totalPaginas <= 1}
+  >
+    Siguiente →
+  </button>
+
+</nav>
+
+<style>
+  .paginacion {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    margin-top: var(--esp-5);
+    margin-bottom: var(--esp-4);
+  }
+
+  .paginacion__numeros {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+    min-width: 0;
+  }
+
+  .paginacion__boton,
+  .paginacion__numero {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-s);
+    background: var(--color-fondo);
+    color: var(--color-marca-oscuro);
+    font-family: var(--fuente-principal);
+    font-size: var(--texto-s);
+    font-weight: 600;
+    cursor: pointer;
+    transition: var(--transicion);
+  }
+
+  .paginacion__numero {
+    min-width: 44px;
+  }
+
+  .paginacion__boton:hover:not(:disabled),
+  .paginacion__numero:hover:not(:disabled) {
+    background: var(--color-marca-suave);
+    border-color: var(--color-marca);
+  }
+
+  /* Pagina seleccionada */
+  .paginacion__numero[aria-current="page"] {
+    background: var(--color-marca);
+    border-color: var(--color-marca);
+    color: var(--color-fondo);
+  }
+
+  /* Botones deshabilitados */
+  .paginacion__boton:disabled,
+  .paginacion__numero:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Adaptacion a dispositivos moviles */
+  @media (max-width: 600px) {
+    .paginacion {
+      gap: var(--esp-2);
+    }
+
+    .paginacion__numeros {
+      width: 100%;
+      order: -1;
+    }
+
+    .paginacion__boton {
+      flex: 1;
+    }
+  }
+</style>
