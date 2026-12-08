@@ -1,18 +1,20 @@
 // catalogo.js
 
-// Controla la busqueda y los filtros del catalogo MET.
+// Controla la busqueda, los filtros y la paginacion.
 
 import { normalizar } from "./normalizar.js";
 
-// Obtener los elementos del catalogo.
+// Elementos del catalogo.
 
 const campo = document.querySelector("#buscar");
 
-const items = [...document.querySelectorAll(".rejilla > li")];
+const items = [...document.querySelectorAll(".rejilla > li")].filter(
+  (item) => item instanceof HTMLElement,
+);
 
 const botones = [
   ...document.querySelectorAll("button[data-grupo][data-valor]"),
-];
+].filter((boton) => boton instanceof HTMLButtonElement);
 
 const conteoNumero = document.querySelector("#conteo-numero");
 
@@ -23,6 +25,29 @@ const resultados = document.querySelector("#resultados");
 const sinResultados = document.querySelector("#sin-resultados");
 
 const limpiarFiltros = document.querySelector("#limpiar-filtros");
+
+// Elementos de la paginacion.
+
+const paginacion = document.querySelector("#paginacion");
+
+const anterior = document.querySelector("#pagina-anterior");
+
+const siguiente = document.querySelector("#pagina-siguiente");
+
+const numeros = [
+  ...document.querySelectorAll("#paginacion button[data-pagina]"),
+].filter((boton) => boton instanceof HTMLButtonElement);
+
+// Cantidad de piezas por pagina.
+
+const cantidadConfigurada = Number(
+  paginacion?.getAttribute("data-por-pagina") ?? 9,
+);
+
+const POR_PAGINA =
+  Number.isInteger(cantidadConfigurada) && cantidadConfigurada > 0
+    ? cantidadConfigurada
+    : 9;
 
 // Estado inicial del catalogo.
 
@@ -37,6 +62,8 @@ const estado = {
 
   pagina: 1,
 };
+
+let totalPaginas = 1;
 
 /**
 
@@ -63,24 +90,80 @@ function cumple(item) {
   return porTexto && porCultura && porPeriodo && porAutor;
 }
 
-// Mostrar las piezas que cumplen las condiciones.
+// Actualizar los controles de paginacion.
 
-function mostrar() {
-  let cantidad = 0;
+function actualizarPaginacion() {
+  if (paginacion instanceof HTMLElement) {
+    paginacion.hidden = totalPaginas <= 1;
+  }
 
-  items.forEach((item) => {
-    if (!(item instanceof HTMLElement)) return;
+  if (anterior instanceof HTMLButtonElement) {
+    anterior.disabled = estado.pagina <= 1;
+  }
 
-    const coincide = cumple(item);
+  if (siguiente instanceof HTMLButtonElement) {
+    siguiente.disabled = estado.pagina >= totalPaginas;
+  }
 
-    item.hidden = !coincide;
+  numeros.forEach((boton) => {
+    const pagina = Number(boton.dataset.pagina);
 
-    if (coincide) {
-      cantidad++;
+    // Ocultar las paginas que ya no son necesarias.
+
+    boton.hidden = pagina > totalPaginas;
+
+    // Identificar la pagina seleccionada.
+
+    if (pagina === estado.pagina && !boton.hidden) {
+      boton.setAttribute("aria-current", "page");
+    } else {
+      boton.removeAttribute("aria-current");
     }
   });
+}
 
-  // Actualizar el conteo.
+// Mostrar las piezas correspondientes.
+
+function mostrar() {
+  // Obtener todas las coincidencias.
+
+  const coincidencias = items.filter(cumple);
+
+  const cantidad = coincidencias.length;
+
+  // Calcular la cantidad de paginas disponibles.
+
+  totalPaginas = Math.max(
+    1,
+
+    Math.ceil(cantidad / POR_PAGINA),
+  );
+
+  // Evitar paginas fuera del rango disponible.
+
+  estado.pagina = Math.max(
+    1,
+
+    Math.min(estado.pagina, totalPaginas),
+  );
+
+  // Calcular el rango de la pagina actual.
+
+  const inicio = (estado.pagina - 1) * POR_PAGINA;
+
+  const fin = inicio + POR_PAGINA;
+
+  // Seleccionar las piezas de la pagina actual.
+
+  const piezasVisibles = new Set(coincidencias.slice(inicio, fin));
+
+  // Mostrar solamente las piezas seleccionadas.
+
+  items.forEach((item) => {
+    item.hidden = !piezasVisibles.has(item);
+  });
+
+  // Actualizar el conteo total de coincidencias.
 
   if (conteoNumero) {
     conteoNumero.textContent = String(cantidad);
@@ -102,6 +185,8 @@ function mostrar() {
   if (sinResultados instanceof HTMLElement) {
     sinResultados.hidden = cantidad !== 0;
   }
+
+  actualizarPaginacion();
 }
 
 // Buscar mientras el usuario escribe.
@@ -109,6 +194,8 @@ function mostrar() {
 if (campo instanceof HTMLInputElement) {
   campo.addEventListener("input", () => {
     estado.texto = normalizar(campo.value);
+
+    // Regresar a la primera pagina.
 
     estado.pagina = 1;
 
@@ -119,14 +206,10 @@ if (campo instanceof HTMLInputElement) {
 // Activar los botones de filtros.
 
 botones.forEach((boton) => {
-  if (!(boton instanceof HTMLButtonElement)) return;
-
   boton.addEventListener("click", () => {
     const grupo = boton.dataset.grupo;
 
     const valor = boton.dataset.valor ?? "Todos";
-
-    // Actualizar el filtro correspondiente.
 
     if (grupo === "cultura") {
       estado.cultura = valor;
@@ -138,13 +221,10 @@ botones.forEach((boton) => {
       return;
     }
 
-    // Desactivar los otros botones del mismo grupo.
+    // Desactivar los botones del mismo grupo.
 
     botones.forEach((otroBoton) => {
-      if (
-        otroBoton instanceof HTMLButtonElement &&
-        otroBoton.dataset.grupo === grupo
-      ) {
+      if (otroBoton.dataset.grupo === grupo) {
         otroBoton.setAttribute(
           "aria-pressed",
 
@@ -153,13 +233,53 @@ botones.forEach((boton) => {
       }
     });
 
-    // Activar el boton seleccionado.
+    // Activar el filtro seleccionado.
 
     boton.setAttribute("aria-pressed", "true");
+
+    // Regresar a la primera pagina.
 
     estado.pagina = 1;
 
     mostrar();
+  });
+});
+
+// Boton anterior.
+
+if (anterior instanceof HTMLButtonElement) {
+  anterior.addEventListener("click", () => {
+    if (estado.pagina > 1) {
+      estado.pagina--;
+
+      mostrar();
+    }
+  });
+}
+
+// Boton siguiente.
+
+if (siguiente instanceof HTMLButtonElement) {
+  siguiente.addEventListener("click", () => {
+    if (estado.pagina < totalPaginas) {
+      estado.pagina++;
+
+      mostrar();
+    }
+  });
+}
+
+// Botones numerados.
+
+numeros.forEach((boton) => {
+  boton.addEventListener("click", () => {
+    const pagina = Number(boton.dataset.pagina);
+
+    if (Number.isInteger(pagina) && pagina >= 1 && pagina <= totalPaginas) {
+      estado.pagina = pagina;
+
+      mostrar();
+    }
   });
 });
 
@@ -181,8 +301,6 @@ function limpiar() {
   }
 
   botones.forEach((boton) => {
-    if (!(boton instanceof HTMLButtonElement)) return;
-
     boton.setAttribute(
       "aria-pressed",
 
@@ -203,6 +321,6 @@ if (limpiarFiltros) {
   limpiarFiltros.addEventListener("click", limpiar);
 }
 
-// Mostrar el estado inicial.
+// Mostrar el estado inicial del catalogo.
 
 mostrar();
