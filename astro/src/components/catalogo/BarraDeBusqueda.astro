@@ -1,0 +1,127 @@
+---
+// BarraDeBusqueda.astro
+// Componente para buscar piezas dentro del catalogo.
+---
+
+<div class="busqueda">
+
+  <label
+    class="busqueda__titulo"
+    for="buscar"
+>
+    Buscar piezas
+</label>
+
+  <div class="busqueda__campo">
+
+    <svg
+      class="busqueda__icono"
+      xmlns="http://www.w3.org/2000/svg"
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+>
+<circle cx="11" cy="11" r="8" />
+<path d="m21 21-4.35-4.35" />
+</svg>
+
+    <input
+      type="search"
+      id="buscar"
+      name="buscar"
+      class="busqueda__entrada"
+      placeholder="Ej. Sunflowers, Van Gogh..."
+      autocomplete="off"
+      aria-describedby="ayuda-busqueda"
+    />
+
+  </div>
+
+  <p
+    id="ayuda-busqueda"
+    class="busqueda__ayuda"
+>
+    Busca por título, autor, cultura, período
+    o departamento.
+</p>
+
+</div>
+
+<style>
+  .busqueda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    width: 100%;
+    min-width: 0;
+    margin-bottom: var(--esp-4);
+  }
+
+  .busqueda__titulo {
+    font-size: var(--texto-m);
+    font-weight: 700;
+    color: var(--color-marca-oscuro);
+  }
+
+  .busqueda__campo {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    padding: var(--esp-3);
+    background: var(--color-fondo);
+    border: 1px solid var(--color-borde-fuerte);
+    border-radius: var(--radio-m);
+    transition: var(--transicion);
+  }
+
+  .busqueda__campo:focus-within {
+    border-color: var(--color-marca);
+    box-shadow: 0 0 0 3px var(--color-marca-suave);
+  }
+
+  .busqueda__icono {
+    flex-shrink: 0;
+    color: var(--color-marca);
+  }
+
+  .busqueda__entrada {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--color-texto);
+    font-family: var(--fuente-principal);
+    font-size: var(--texto-m);
+  }
+
+  .busqueda__entrada:focus-visible {
+    outline: none;
+  }
+
+  .busqueda__entrada::placeholder {
+    color: var(--color-texto-tenue);
+  }
+
+  .busqueda__ayuda {
+    margin: 0;
+    font-size: var(--texto-s);
+    color: var(--color-texto-suave);
+  }
+
+  @media (max-width: 600px) {
+    .busqueda__campo {
+      gap: var(--esp-2);
+      padding: var(--esp-3);
+    }
+  }
+</style>
+tiene menú contextual
