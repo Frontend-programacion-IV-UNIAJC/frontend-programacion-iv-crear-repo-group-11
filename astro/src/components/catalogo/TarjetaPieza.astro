@@ -1,268 +1,565 @@
 ---
+
 // TarjetaPieza.astro
-// Recibe los datos de una pieza mediante props.
-// No realiza consultas directamente a la API.
+
+// Presenta las piezas del museo y permite guardarlas.
 
 import Etiqueta from "../ui/Etiqueta.astro";
 
 import type { Pieza } from "../../data/datos-de-prueba.js";
 
 interface Props {
+
   pieza: Pieza;
+
 }
 
 const { pieza } = Astro.props;
 
 const {
+
   id,
+
   titulo,
+
   autor,
+
   cultura,
+
   periodo,
+
   departamento,
+
   imagen,
+
 } = pieza;
 
-const base = import.meta.env.BASE_URL;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
 
-const imagenRespaldo = `${base}img/piezas/sin-imagen.svg`;
+const imagenRespaldo =
 
-// Diferenciar las imagenes de la API de las imagenes locales.
+  `${base}img/piezas/sin-imagen.svg`;
+
 const srcImagen = imagen
+
   ? imagen.startsWith("http")
+
     ? imagen
+
     : `${base}${imagen}`
+
   : imagenRespaldo;
+
 ---
 
 <article class="tarjeta">
 
-  <div class="tarjeta__medio">
+  <!-- Imagen de la pieza -->
+<div class="tarjeta__medio">
 
     <img
+
       class="tarjeta__imagen"
+
       src={srcImagen}
+
       alt={titulo}
+
       width="400"
+
       height="300"
+
       loading="lazy"
+
       data-respaldo={imagenRespaldo}
+
     />
 
-    <button
+    <!-- Boton para guardar la pieza -->
+<button
+
       class="tarjeta__favorito"
+
       type="button"
+
       data-id={id}
+
+      data-titulo={titulo}
+
       aria-label={`Guardar ${titulo} en mi recorrido`}
+
       aria-pressed="false"
-      disabled
-    >
+
+      title="Guardar pieza"
+>
+
       <svg
+
+        xmlns="http://www.w3.org/2000/svg"
+
+        width="22"
+
+        height="22"
+
         viewBox="0 0 24 24"
-        width="20"
-        height="20"
+
         fill="none"
+
         stroke="currentColor"
+
         stroke-width="2"
+
         stroke-linecap="round"
+
         stroke-linejoin="round"
+
         aria-hidden="true"
-      >
-        <path
-          d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1Z"
+>
+<path
+
+          d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
+
         />
-      </svg>
+</svg>
+
     </button>
 
   </div>
 
-  <div class="tarjeta__cuerpo">
+  <!-- Informacion de la pieza -->
+<div class="tarjeta__contenido">
 
     <h3 class="tarjeta__titulo">
-      <a
-        class="tarjeta__enlace"
-        href={`${base}catalogo/${id}/`}
-      >
+
+      <a href={`${base}catalogo/${id}/`}>
+
         {titulo}
-      </a>
+</a>
+
     </h3>
 
-    <p class="tarjeta__meta">
-      <strong>Autor:</strong> {autor}
-    </p>
+    <p class="tarjeta__autor">
 
-    <p class="tarjeta__meta">
-      <strong>Departamento:</strong> {departamento}
-    </p>
+      {autor}
+</p>
+
+    <p class="tarjeta__departamento">
+
+      {departamento}
+</p>
 
     <div class="tarjeta__etiquetas">
 
       <Etiqueta variante="cultura">
+
         {cultura}
-      </Etiqueta>
+</Etiqueta>
 
       <Etiqueta variante="periodo">
+
         {periodo}
-      </Etiqueta>
+</Etiqueta>
 
     </div>
 
     <span class="tarjeta__detalle">
+
       Ver detalle →
-    </span>
+</span>
 
   </div>
 
 </article>
 
 <script>
-  // Usar una imagen local si la imagen original no carga.
+
+  import {
+
+    leerFavoritos,
+
+    alternarFavorito,
+
+  } from "../../scripts/favoritos.js";
+
+  // Obtener todos los botones de guardado.
+
+  const botones = [
+
+    ...document.querySelectorAll<HTMLButtonElement>(
+
+      ".tarjeta__favorito[data-id]"
+
+    ),
+
+  ];
+
+  // Actualizar el estado visual de los botones.
+
+  function actualizarFavoritos() {
+
+    const favoritos = new Set(leerFavoritos());
+
+    botones.forEach((boton) => {
+
+      const id = boton.dataset.id ?? "";
+
+      const titulo =
+
+        boton.dataset.titulo ?? "esta pieza";
+
+      const guardado = favoritos.has(id);
+
+      boton.setAttribute(
+
+        "aria-pressed",
+
+        String(guardado)
+
+      );
+
+      boton.setAttribute(
+
+        "aria-label",
+
+        guardado
+
+          ? `Quitar ${titulo} de mi recorrido`
+
+          : `Guardar ${titulo} en mi recorrido`
+
+      );
+
+      boton.title = guardado
+
+        ? "Quitar pieza guardada"
+
+        : "Guardar pieza";
+
+    });
+
+  }
+
+  // Activar los botones de favoritos.
+
+  botones.forEach((boton) => {
+
+    boton.addEventListener("click", (evento) => {
+
+      evento.preventDefault();
+
+      evento.stopPropagation();
+
+      const id = boton.dataset.id;
+
+      if (!id) return;
+
+      alternarFavorito(id);
+
+      actualizarFavoritos();
+
+    });
+
+  });
+
+  // Escuchar cambios en las piezas guardadas.
+
+  document.addEventListener(
+
+    "favoritos:cambio",
+
+    actualizarFavoritos
+
+  );
+
+  // Actualizar si cambia el almacenamiento
+
+  // desde otra pestana del mismo sitio.
+
+  window.addEventListener(
+
+    "storage",
+
+    actualizarFavoritos
+
+  );
+
+  // Recuperar los favoritos al cargar la pagina.
+
+  actualizarFavoritos();
+
+  // Controlar las imagenes que no cargan.
+
   const imagenes =
+
     document.querySelectorAll<HTMLImageElement>(
+
       ".tarjeta__imagen"
+
     );
 
   imagenes.forEach((imagen) => {
-    function mostrarRespaldo() {
+
+    const mostrarRespaldo = () => {
+
       const respaldo = imagen.dataset.respaldo;
 
-      if (respaldo && imagen.getAttribute("src") !== respaldo) {
+      if (
+
+        respaldo &&
+
+        imagen.getAttribute("src") !== respaldo
+
+      ) {
+
         imagen.src = respaldo;
+
       }
-    }
 
-    imagen.addEventListener("error", mostrarRespaldo);
+    };
 
-    if (imagen.complete && imagen.naturalWidth === 0) {
+    imagen.addEventListener(
+
+      "error",
+
+      mostrarRespaldo
+
+    );
+
+    if (
+
+      imagen.complete &&
+
+      imagen.naturalWidth === 0
+
+    ) {
+
       mostrarRespaldo();
+
     }
+
   });
 </script>
 
 <style>
+
   .tarjeta {
+
     position: relative;
+
     display: flex;
+
     flex-direction: column;
+
     height: 100%;
+
     min-width: 0;
+
     background: var(--color-fondo);
+
     border: 1px solid var(--color-borde);
+
     border-radius: var(--radio-m);
-    overflow: hidden;
+
     box-shadow: var(--sombra-1);
-    transition:
-      box-shadow var(--transicion),
-      transform var(--transicion);
+
+    overflow: hidden;
+
+    transition: var(--transicion);
+
   }
 
   .tarjeta:hover {
+
+    border-color: var(--color-marca);
+
     box-shadow: var(--sombra-2);
-    transform: translateY(-2px);
+
   }
 
   .tarjeta__medio {
+
     position: relative;
+
     background: var(--color-superficie);
+
   }
 
   .tarjeta__imagen {
+
+    display: block;
+
     width: 100%;
+
     height: auto;
+
     aspect-ratio: 4 / 3;
+
     object-fit: contain;
-    background: var(--color-superficie);
+
   }
+
+  /* Boton de favoritos */
 
   .tarjeta__favorito {
+
     position: absolute;
+
     top: var(--esp-2);
+
     right: var(--esp-2);
+
     z-index: 2;
-    display: grid;
-    place-items: center;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
     width: 44px;
+
     height: 44px;
-    border: 1px solid var(--color-borde);
-    border-radius: var(--radio-pildora);
+
+    padding: var(--esp-2);
+
     background: var(--color-fondo);
-    color: var(--color-marca-oscuro);
-    cursor: pointer;
-  }
 
-  .tarjeta__favorito:hover:not(:disabled) {
-    background: var(--color-marca-suave);
     color: var(--color-marca);
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-pildora);
+
+    box-shadow: var(--sombra-1);
+
+    cursor: pointer;
+
+    transition: var(--transicion);
+
   }
 
-  .tarjeta__favorito:disabled {
-    opacity: 0.65;
-    cursor: not-allowed;
+  .tarjeta__favorito:hover {
+
+    background: var(--color-marca-suave);
+
+    border-color: var(--color-marca);
+
   }
+
+  /* Pieza guardada */
 
   .tarjeta__favorito[aria-pressed="true"] {
+
     background: var(--color-marca);
+
     color: var(--color-fondo);
+
+    border-color: var(--color-marca);
+
   }
 
   .tarjeta__favorito[aria-pressed="true"] svg {
+
     fill: currentColor;
+
   }
 
-  .tarjeta__cuerpo {
+  /* Informacion de la tarjeta */
+
+  .tarjeta__contenido {
+
     display: flex;
+
     flex-direction: column;
-    flex-grow: 1;
+
+    flex: 1;
+
     gap: var(--esp-2);
+
     padding: var(--esp-3);
+
+    min-width: 0;
+
     overflow-wrap: anywhere;
+
   }
 
   .tarjeta__titulo {
+
     margin: 0;
+
     font-size: var(--texto-l);
+
+    line-height: 1.4;
+
   }
 
-  .tarjeta__enlace {
+  .tarjeta__titulo a {
+
     color: var(--color-marca-oscuro);
+
     text-decoration: none;
+
   }
 
-  /* Permitir que toda la tarjeta sea clicable. */
-  .tarjeta__enlace::after {
-    content: "";
+  /* Permitir abrir el detalle desde la tarjeta */
+
+  .tarjeta__titulo a::after {
+
     position: absolute;
+
     inset: 0;
+
+    content: "";
+
     z-index: 1;
+
   }
 
-  .tarjeta__enlace:hover {
-    color: var(--color-marca);
-  }
+  .tarjeta__autor {
 
-  .tarjeta:has(.tarjeta__enlace:focus-visible) {
-    outline: 3px solid var(--color-marca);
-    outline-offset: 2px;
-  }
-
-  .tarjeta__meta {
     margin: 0;
-    font-size: var(--texto-s);
+
     color: var(--color-texto-suave);
+
+    font-size: var(--texto-s);
+
+  }
+
+  .tarjeta__departamento {
+
+    margin: 0;
+
+    color: var(--color-texto-tenue);
+
+    font-size: var(--texto-s);
+
   }
 
   .tarjeta__etiquetas {
+
     display: flex;
+
     flex-wrap: wrap;
-    gap: var(--esp-1);
-    margin-top: var(--esp-1);
+
+    gap: var(--esp-2);
+
+    margin-top: var(--esp-2);
+
   }
 
   .tarjeta__detalle {
+
     margin-top: auto;
-    padding-top: var(--esp-2);
-    font-size: var(--texto-s);
-    font-weight: 600;
+
+    padding-top: var(--esp-3);
+
     color: var(--color-marca);
+
+    font-size: var(--texto-s);
+
+    font-weight: 700;
+
   }
 </style>
+SVG namespace
