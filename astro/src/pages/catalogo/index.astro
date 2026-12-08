@@ -1,21 +1,23 @@
 ---
 // catalogo/index.astro
-// Pagina que muestra las piezas de Coleccion MET.
+// Pagina del catalogo de Coleccion MET.
 
 import Layout from "../../layouts/Layout.astro";
 import Filtros from "../../components/catalogo/Filtros.astro";
 import CardGrid from "../../components/catalogo/CardGrid.astro";
+import BarraDeBusqueda from "../../components/catalogo/BarraDeBusqueda.astro";
 import Estado from "../../components/ui/estado.astro";
 import Boton from "../../components/ui/Boton.astro";
+import Paginacion from "../../components/catalogo/Paginacion.astro";
 
 import { obtenerPiezas } from "../../services/api.js";
 
 const base = import.meta.env.BASE_URL;
 
-// Obtener las piezas reales desde la API.
+// Obtener las piezas desde la API.
 const piezas = await obtenerPiezas();
 
-// Generar las opciones de filtrado sin repetir valores.
+// Generar las opciones de los filtros.
 const culturas = [
   ...new Set(piezas.map((pieza) => pieza.cultura)),
 ].sort();
@@ -28,38 +30,41 @@ const autores = [
   ...new Set(piezas.map((pieza) => pieza.autor)),
 ].sort();
 
-// Verificar si se estan utilizando datos de prueba.
+// Verificar si se utilizan datos de respaldo.
 const usandoRespaldo = piezas.some(
   (pieza) => pieza.id.startsWith("prueba-")
 );
 ---
 
 <Layout
-  titulo="Catalogo | Coleccion MET"
-  descripcion="Explora las piezas del museo por cultura, periodo historico y autor."
+  titulo="Catálogo | Colección MET"
+  descripcion="Explora las piezas del museo por cultura, período histórico y autor."
   activo="catalogo"
 >
 
   <div class="contenedor">
 
     <p class="rotulo">
-      Coleccion MET
+      Colección MET
     </p>
 
     <h1>Explora las piezas del museo</h1>
 
     <p class="entrada">
-      Descubre obras de diferentes culturas y periodos
-      historicos. Explora la coleccion y encuentra
-      piezas para construir tus recorridos tematicos.
+      Descubre obras de diferentes culturas y períodos
+      históricos. Explora la colección y encuentra
+      piezas para construir tus recorridos temáticos.
     </p>
 
     {usandoRespaldo && (
       <p class="aviso" role="status">
         No fue posible obtener los datos reales del museo.
-        Se estan mostrando datos de prueba.
+        Se están mostrando datos de prueba.
       </p>
     )}
+
+    <!-- Barra de busqueda -->
+    <BarraDeBusqueda />
 
     <div class="catalogo">
 
@@ -89,25 +94,37 @@ const usandoRespaldo = piezas.some(
 
         </p>
 
-        {piezas.length > 0 ? (
+        <!-- Rejilla de piezas -->
+        <div id="resultados">
 
-          <CardGrid piezas={piezas} />
+        <CardGrid piezas={piezas} mostrar={9} />
 
-        ) : (
+        <Paginacion
+         total={piezas.length}
+         porPagina={9}
+        />
+
+</div>
+
+        <!-- Estado cuando no existen coincidencias -->
+        <div
+          id="sin-resultados"
+          hidden={piezas.length > 0}
+        >
 
           <Estado
             tipo="vacio"
             titulo="No encontramos piezas"
-            mensaje="Actualmente no hay piezas disponibles en el catalogo."
+            mensaje="Intenta cambiar la búsqueda o seleccionar otros filtros."
           >
 
-            <Boton href={base}>
-              Volver al inicio
+            <Boton id="limpiar-filtros">
+              Limpiar búsqueda y filtros
             </Boton>
 
           </Estado>
 
-        )}
+        </div>
 
       </div>
 
@@ -117,19 +134,24 @@ const usandoRespaldo = piezas.some(
 
 </Layout>
 
+<script>
+  import "../../scripts/catalogo.js";
+</script>
+
 <style>
   .entrada {
     max-width: var(--ancho-lectura);
     color: var(--color-texto-suave);
     line-height: 1.7;
+    margin-bottom: var(--esp-4);
   }
 
-  /* Distribucion principal del catalogo */
+  /* Distribucion del catalogo */
   .catalogo {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--esp-4);
-    margin-top: var(--esp-5);
+    margin-top: var(--esp-4);
   }
 
   /* Contenedor de las tarjetas */
@@ -137,7 +159,7 @@ const usandoRespaldo = piezas.some(
     min-width: 0;
   }
 
-  /* Conteo de piezas disponibles */
+  /* Conteo de resultados */
   .catalogo__conteo {
     margin: 0 0 var(--esp-3);
     font-size: var(--texto-s);
@@ -149,10 +171,21 @@ const usandoRespaldo = piezas.some(
     font-weight: 700;
   }
 
+  /* Contenedor de resultados */
+  #resultados {
+    min-width: 0;
+  }
+
+  /* Estado vacio */
+  #sin-resultados {
+    margin-top: var(--esp-4);
+  }
+
   /* Aviso de datos de respaldo */
   .aviso {
     padding: var(--esp-3);
     margin-top: var(--esp-4);
+    margin-bottom: var(--esp-4);
     background: var(--color-marca-suave);
     color: var(--color-marca-oscuro);
     border: 1px solid var(--color-borde);

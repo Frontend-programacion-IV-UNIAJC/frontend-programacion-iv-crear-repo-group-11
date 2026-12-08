@@ -1,0 +1,564 @@
+---
+
+// favoritos.astro
+
+// Muestra las piezas guardadas en los recorridos tematicos.
+
+import Layout from "../layouts/Layout.astro";
+
+import CardGrid from "../components/catalogo/CardGrid.astro";
+
+import Estado from "../components/ui/estado.astro";
+
+import Boton from "../components/ui/Boton.astro";
+
+import { obtenerPiezas } from "../services/api.js";
+
+const base = import.meta.env.BASE_URL.replace(/\/?$/, "/");
+
+// Obtener las piezas disponibles en el catalogo.
+
+const piezas = await obtenerPiezas();
+
+// Verificar si se utilizan datos de respaldo.
+
+const usandoRespaldo = piezas.some(
+
+  (pieza) => pieza.id.startsWith("prueba-")
+
+);
+
+---
+
+<Layout
+
+  titulo="Mis recorridos | Colección MET"
+
+  descripcion="Consulta las piezas que has guardado para construir tus recorridos temáticos."
+
+  activo="favoritos"
+>
+
+  <div class="contenedor">
+
+    <!-- Encabezado de la pagina -->
+<section class="recorrido__encabezado">
+
+      <p class="rotulo">
+
+        Mi colección personal
+</p>
+
+      <h1>Mis recorridos</h1>
+
+      <p class="recorrido__descripcion">
+
+        Aquí encontrarás las piezas que has seleccionado
+
+        durante tu exploración del museo. Construye tu
+
+        propio recorrido temático y vuelve a consultar
+
+        tus obras favoritas cuando quieras.
+</p>
+
+      <Boton
+
+        variante="secundario"
+
+        href={`${base}catalogo/`}
+>
+
+        ← Continuar explorando
+</Boton>
+
+    </section>
+
+    {usandoRespaldo && (
+<p class="aviso" role="status">
+
+        No fue posible obtener los datos reales del museo.
+
+        Se están utilizando datos de prueba.
+</p>
+
+    )}
+
+    <!-- Conteo de piezas guardadas -->
+<section
+
+      class="recorrido__coleccion"
+
+      aria-labelledby="titulo-guardadas"
+>
+
+      <div class="recorrido__cabecera">
+
+        <h2 id="titulo-guardadas">
+
+          Piezas guardadas
+</h2>
+
+        <p class="recorrido__conteo" role="status">
+
+          <strong id="conteo-favoritos">
+
+            0
+</strong>
+
+          {" "}
+
+          <span id="texto-conteo-favoritos">
+
+            piezas guardadas
+</span>
+
+        </p>
+
+      </div>
+
+      <!-- Todas las tarjetas inicialmente ocultas -->
+<div id="favoritos-resultados" hidden>
+
+        <CardGrid
+
+          piezas={piezas}
+
+          mostrar={0}
+
+        />
+
+      </div>
+
+      <!-- Estado cuando no hay piezas guardadas -->
+<div id="favoritos-vacio" hidden>
+
+        <Estado
+
+          tipo="vacio"
+
+          titulo="Todavía no tienes piezas guardadas"
+
+          mensaje="Explora el catálogo y selecciona las obras que quieras agregar a tu recorrido temático."
+>
+
+          <Boton href={`${base}catalogo/`}>
+
+            Explorar catálogo
+</Boton>
+
+        </Estado>
+
+      </div>
+
+      <!-- Aviso de piezas no disponibles -->
+<p
+
+        id="favoritos-no-disponibles"
+
+        class="aviso"
+
+        role="status"
+
+        hidden
+></p>
+
+    </section>
+
+    <!-- Informacion sobre el almacenamiento -->
+<section class="recorrido__informacion">
+
+      <svg
+
+        xmlns="http://www.w3.org/2000/svg"
+
+        width="24"
+
+        height="24"
+
+        viewBox="0 0 24 24"
+
+        fill="none"
+
+        stroke="currentColor"
+
+        stroke-width="2"
+
+        stroke-linecap="round"
+
+        stroke-linejoin="round"
+
+        aria-hidden="true"
+>
+<circle cx="12" cy="12" r="10" />
+<path d="M12 16v-4" />
+<path d="M12 8h.01" />
+</svg>
+
+      <p>
+
+        Tus piezas se guardan automáticamente en este
+
+        navegador. Podrás consultarlas cuando regreses
+
+        a Colección MET, siempre que conserves los datos
+
+        de almacenamiento del sitio.
+</p>
+
+    </section>
+
+  </div>
+
+</Layout>
+
+<script>
+
+  import {
+
+    leerFavoritos,
+
+  } from "../scripts/favoritos.js";
+
+  // Obtener todas las tarjetas de esta pagina.
+
+  const items = [
+
+    ...document.querySelectorAll<HTMLLIElement>(
+
+      "#favoritos-resultados .rejilla > li"
+
+    ),
+
+  ];
+
+  const conteo =
+
+    document.querySelector<HTMLElement>(
+
+      "#conteo-favoritos"
+
+    );
+
+  const textoConteo =
+
+    document.querySelector<HTMLElement>(
+
+      "#texto-conteo-favoritos"
+
+    );
+
+  const resultados =
+
+    document.querySelector<HTMLElement>(
+
+      "#favoritos-resultados"
+
+    );
+
+  const estadoVacio =
+
+    document.querySelector<HTMLElement>(
+
+      "#favoritos-vacio"
+
+    );
+
+  const noDisponibles =
+
+    document.querySelector<HTMLElement>(
+
+      "#favoritos-no-disponibles"
+
+    );
+
+  // Mostrar solamente las piezas guardadas.
+
+  function mostrarFavoritos() {
+
+    const favoritos = new Set(leerFavoritos());
+
+    let cantidad = 0;
+
+    items.forEach((item) => {
+
+      const id = item.dataset.id ?? "";
+
+      const guardado = favoritos.has(id);
+
+      item.hidden = !guardado;
+
+      if (guardado) {
+
+        cantidad++;
+
+      }
+
+    });
+
+    // Actualizar el conteo.
+
+    if (conteo) {
+
+      conteo.textContent = String(cantidad);
+
+    }
+
+    // Actualizar singular y plural.
+
+    if (textoConteo) {
+
+      textoConteo.textContent =
+
+        cantidad === 1
+
+          ? "pieza guardada"
+
+          : "piezas guardadas";
+
+    }
+
+    // Mostrar u ocultar las tarjetas.
+
+    if (resultados) {
+
+      resultados.hidden = cantidad === 0;
+
+    }
+
+    // Mostrar el estado vacio.
+
+    if (estadoVacio) {
+
+      estadoVacio.hidden = cantidad !== 0;
+
+    }
+
+    // Comprobar si hay favoritos que ya no
+
+    // pertenecen al catalogo disponible.
+
+    const faltantes = favoritos.size - cantidad;
+
+    if (noDisponibles) {
+
+      noDisponibles.hidden = faltantes === 0;
+
+      noDisponibles.textContent =
+
+        faltantes > 0
+
+          ? `${faltantes} pieza(s) guardada(s) no están disponibles en el catálogo actual.`
+
+          : "";
+
+    }
+
+  }
+
+  // Actualizar cuando se agrega o elimina un favorito.
+
+  document.addEventListener(
+
+    "favoritos:cambio",
+
+    mostrarFavoritos
+
+  );
+
+  // Actualizar si cambia el almacenamiento
+
+  // desde otra pestana del mismo sitio.
+
+  window.addEventListener(
+
+    "storage",
+
+    mostrarFavoritos
+
+  );
+
+  // Recuperar las piezas al cargar la pagina.
+
+  mostrarFavoritos();
+</script>
+
+<style>
+
+  /* Encabezado */
+
+  .recorrido__encabezado {
+
+    margin-bottom: var(--esp-5);
+
+  }
+
+  .recorrido__descripcion {
+
+    max-width: var(--ancho-lectura);
+
+    color: var(--color-texto-suave);
+
+    line-height: 1.8;
+
+    margin-bottom: var(--esp-4);
+
+  }
+
+  /* Seccion de piezas guardadas */
+
+  .recorrido__coleccion {
+
+    min-width: 0;
+
+    margin-top: var(--esp-5);
+
+  }
+
+  .recorrido__cabecera {
+
+    display: flex;
+
+    justify-content: space-between;
+
+    align-items: center;
+
+    flex-wrap: wrap;
+
+    gap: var(--esp-3);
+
+    margin-bottom: var(--esp-4);
+
+    padding-bottom: var(--esp-3);
+
+    border-bottom: 1px solid var(--color-borde);
+
+  }
+
+  .recorrido__cabecera h2 {
+
+    margin: 0;
+
+    color: var(--color-marca-oscuro);
+
+  }
+
+  /* Conteo de favoritos */
+
+  .recorrido__conteo {
+
+    margin: 0;
+
+    padding: var(--esp-2) var(--esp-3);
+
+    background: var(--color-marca-suave);
+
+    color: var(--color-marca-oscuro);
+
+    border-radius: var(--radio-pildora);
+
+    font-size: var(--texto-s);
+
+  }
+
+  .recorrido__conteo strong {
+
+    font-weight: 700;
+
+  }
+
+  #favoritos-resultados {
+
+    min-width: 0;
+
+  }
+
+  #favoritos-vacio {
+
+    margin-top: var(--esp-4);
+
+    margin-bottom: var(--esp-5);
+
+  }
+
+  /* Informacion sobre localStorage */
+
+  .recorrido__informacion {
+
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: var(--esp-3);
+
+    margin-top: var(--esp-5);
+
+    padding: var(--esp-4);
+
+    background: var(--color-marca-suave);
+
+    color: var(--color-marca-oscuro);
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-m);
+
+  }
+
+  .recorrido__informacion svg {
+
+    flex-shrink: 0;
+
+  }
+
+  .recorrido__informacion p {
+
+    margin: 0;
+
+    font-size: var(--texto-s);
+
+    line-height: 1.7;
+
+  }
+
+  /* Avisos */
+
+  .aviso {
+
+    padding: var(--esp-3);
+
+    margin-block: var(--esp-4);
+
+    background: var(--color-marca-suave);
+
+    color: var(--color-marca-oscuro);
+
+    border: 1px solid var(--color-borde);
+
+    border-radius: var(--radio-s);
+
+  }
+
+  /* Adaptacion a dispositivos moviles */
+
+  @media (max-width: 600px) {
+
+    .recorrido__cabecera {
+
+      flex-direction: column;
+
+      align-items: flex-start;
+
+    }
+
+    .recorrido__informacion {
+
+      padding: var(--esp-3);
+
+      gap: var(--esp-2);
+
+    }
+
+  }
+</style>
+SVG namespace
